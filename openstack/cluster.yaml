@@ -1,0 +1,199 @@
+heat_template_version: '2018-08-31'
+description: NT533 MooseFS lab on an existing routed tenant network
+parameters:
+  network:
+    type: string
+  image:
+    type: string
+  flavor:
+    type: string
+  key_name:
+    type: string
+  admin_cidr:
+    type: string
+  chunk_gib:
+    type: number
+    default: 15
+    constraints:
+    - range:
+        min: 1
+resources:
+  lab_sg:
+    type: OS::Neutron::SecurityGroup
+    properties:
+      description: SSH from administrator network; MooseFS TCP within this group
+      rules:
+      - direction: ingress
+        protocol: tcp
+        port_range_min: 22
+        port_range_max: 22
+        remote_ip_prefix:
+          get_param: admin_cidr
+      - direction: ingress
+        protocol: tcp
+        port_range_min: 9419
+        port_range_max: 9422
+        remote_mode: remote_group_id
+  mfsmaster:
+    type: OS::Nova::Server
+    properties:
+      name: mfsmaster
+      image:
+        get_param: image
+      flavor:
+        get_param: flavor
+      key_name:
+        get_param: key_name
+      networks:
+      - network:
+          get_param: network
+      security_groups:
+      - get_resource: lab_sg
+  mfsmetalogger:
+    type: OS::Nova::Server
+    properties:
+      name: mfsmetalogger
+      image:
+        get_param: image
+      flavor:
+        get_param: flavor
+      key_name:
+        get_param: key_name
+      networks:
+      - network:
+          get_param: network
+      security_groups:
+      - get_resource: lab_sg
+  mfschunk1:
+    type: OS::Nova::Server
+    properties:
+      name: mfschunk1
+      image:
+        get_param: image
+      flavor:
+        get_param: flavor
+      key_name:
+        get_param: key_name
+      networks:
+      - network:
+          get_param: network
+      security_groups:
+      - get_resource: lab_sg
+  mfschunk1_disk:
+    type: OS::Cinder::Volume
+    deletion_policy: Retain
+    properties:
+      size:
+        get_param: chunk_gib
+      name: mfschunk1_disk
+  mfschunk1_attachment:
+    type: OS::Cinder::VolumeAttachment
+    properties:
+      instance_uuid:
+        get_resource: mfschunk1
+      volume_id:
+        get_resource: mfschunk1_disk
+  mfschunk2:
+    type: OS::Nova::Server
+    properties:
+      name: mfschunk2
+      image:
+        get_param: image
+      flavor:
+        get_param: flavor
+      key_name:
+        get_param: key_name
+      networks:
+      - network:
+          get_param: network
+      security_groups:
+      - get_resource: lab_sg
+  mfschunk2_disk:
+    type: OS::Cinder::Volume
+    deletion_policy: Retain
+    properties:
+      size:
+        get_param: chunk_gib
+      name: mfschunk2_disk
+  mfschunk2_attachment:
+    type: OS::Cinder::VolumeAttachment
+    properties:
+      instance_uuid:
+        get_resource: mfschunk2
+      volume_id:
+        get_resource: mfschunk2_disk
+  mfschunk3:
+    type: OS::Nova::Server
+    properties:
+      name: mfschunk3
+      image:
+        get_param: image
+      flavor:
+        get_param: flavor
+      key_name:
+        get_param: key_name
+      networks:
+      - network:
+          get_param: network
+      security_groups:
+      - get_resource: lab_sg
+  mfschunk3_disk:
+    type: OS::Cinder::Volume
+    deletion_policy: Retain
+    properties:
+      size:
+        get_param: chunk_gib
+      name: mfschunk3_disk
+  mfschunk3_attachment:
+    type: OS::Cinder::VolumeAttachment
+    properties:
+      instance_uuid:
+        get_resource: mfschunk3
+      volume_id:
+        get_resource: mfschunk3_disk
+  mfsclient:
+    type: OS::Nova::Server
+    properties:
+      name: mfsclient
+      image:
+        get_param: image
+      flavor:
+        get_param: flavor
+      key_name:
+        get_param: key_name
+      networks:
+      - network:
+          get_param: network
+      security_groups:
+      - get_resource: lab_sg
+outputs:
+  mfsmaster_ip:
+    value:
+      get_attr:
+      - mfsmaster
+      - first_address
+  mfsmetalogger_ip:
+    value:
+      get_attr:
+      - mfsmetalogger
+      - first_address
+  mfschunk1_ip:
+    value:
+      get_attr:
+      - mfschunk1
+      - first_address
+  mfschunk2_ip:
+    value:
+      get_attr:
+      - mfschunk2
+      - first_address
+  mfschunk3_ip:
+    value:
+      get_attr:
+      - mfschunk3
+      - first_address
+  mfsclient_ip:
+    value:
+      get_attr:
+      - mfsclient
+      - first_address
