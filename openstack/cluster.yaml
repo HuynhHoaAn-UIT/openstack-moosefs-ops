@@ -1,5 +1,5 @@
 heat_template_version: '2018-08-31'
-description: NT533 MooseFS lab on an existing routed tenant network
+description: MooseFS distributed storage on an existing routed tenant network
 parameters:
   network:
     type: string
@@ -18,7 +18,7 @@ parameters:
     - range:
         min: 1
 resources:
-  lab_sg:
+  moosefs_sg:
     type: OS::Neutron::SecurityGroup
     properties:
       description: SSH from administrator network; MooseFS TCP within this group
@@ -48,7 +48,7 @@ resources:
       - network:
           get_param: network
       security_groups:
-      - get_resource: lab_sg
+      - get_resource: moosefs_sg
   mfsmetalogger:
     type: OS::Nova::Server
     properties:
@@ -63,7 +63,7 @@ resources:
       - network:
           get_param: network
       security_groups:
-      - get_resource: lab_sg
+      - get_resource: moosefs_sg
   mfschunk1:
     type: OS::Nova::Server
     properties:
@@ -78,7 +78,7 @@ resources:
       - network:
           get_param: network
       security_groups:
-      - get_resource: lab_sg
+      - get_resource: moosefs_sg
   mfschunk1_disk:
     type: OS::Cinder::Volume
     deletion_policy: Retain
@@ -107,7 +107,7 @@ resources:
       - network:
           get_param: network
       security_groups:
-      - get_resource: lab_sg
+      - get_resource: moosefs_sg
   mfschunk2_disk:
     type: OS::Cinder::Volume
     deletion_policy: Retain
@@ -136,7 +136,7 @@ resources:
       - network:
           get_param: network
       security_groups:
-      - get_resource: lab_sg
+      - get_resource: moosefs_sg
   mfschunk3_disk:
     type: OS::Cinder::Volume
     deletion_policy: Retain
@@ -165,7 +165,7 @@ resources:
       - network:
           get_param: network
       security_groups:
-      - get_resource: lab_sg
+      - get_resource: moosefs_sg
 outputs:
   mfsmaster_ip:
     value:

@@ -6,7 +6,7 @@ Lấy địa chỉ từ stack outputs, khai báo tên sáu node trong DNS nội 
 
 ## 2. Master
 
-Cài moosefs-master, moosefs-gui và moosefs-cli bằng apt. Kiểm tra các file mẫu do gói cung cấp bằng `dpkg -L moosefs-master`. Khởi tạo mfsmaster.cfg và mfsexports.cfg từ mẫu khi chưa có cấu hình. Trong /etc/mfs/mfsexports.cfg, cấp quyền cho đúng subnet client (ví dụ dưới đây dùng subnet của báo cáo):
+Cài moosefs-master, moosefs-gui và moosefs-cli bằng apt. Kiểm tra các file mẫu do gói cung cấp bằng `dpkg -L moosefs-master`. Khởi tạo mfsmaster.cfg và mfsexports.cfg từ mẫu khi chưa có cấu hình. Trong /etc/mfs/mfsexports.cfg, cấp quyền cho đúng subnet client (ví dụ dưới đây dùng subnet của môi trường tham chiếu):
 
 ```text
 192.168.8.0/24 / rw,maproot=999:999
@@ -20,7 +20,7 @@ Cài moosefs-metalogger. Trong /etc/mfs/mfsmetalogger.cfg đặt MASTER_HOST = m
 
 ## 4. Ba chunkserver
 
-Trên từng VM, đối chiếu ID Cinder với `lsblk -o NAME,SIZE,TYPE,SERIAL,FSTYPE,MOUNTPOINTS`. Xem dấu filesystem bằng `sudo wipefs --no-act /dev/DEVICE`. Chỉ với **volume lab mới, trống, đã nhận diện đúng**, tạo ext4 bằng `sudo mkfs.ext4 /dev/DEVICE`. Lấy UUID bằng blkid rồi thêm đúng một dòng vào /etc/fstab:
+Trên từng VM, đối chiếu ID Cinder với `lsblk -o NAME,SIZE,TYPE,SERIAL,FSTYPE,MOUNTPOINTS`. Xem dấu filesystem bằng `sudo wipefs --no-act /dev/DEVICE`. Chỉ với **volume dữ liệu mới, trống, đã nhận diện đúng**, tạo ext4 bằng `sudo mkfs.ext4 /dev/DEVICE`. Lấy UUID bằng blkid rồi thêm đúng một dòng vào /etc/fstab:
 
 ```fstab
 UUID=REPLACE_WITH_DATA_UUID /mnt/mfschunks ext4 defaults,noatime 0 2
@@ -40,4 +40,4 @@ journalctl -u moosefs-chunkserver -n 30
 
 ## 5. Client
 
-Cài moosefs-client và moosefs-cli. Chạy `sudo mkdir -p /mnt/mfs`, `sudo mfsmount /mnt/mfs -H mfsmaster`, `findmnt -M /mnt/mfs`. Tạo thư mục lab có quyền ghi cho tài khoản thử nghiệm theo UID/GID export. Từ client chạy bài kiểm tra trong drills/. Nếu mount lỗi, kiểm tra phân giải tên master, đường TCP 9421 và CIDR trong mfsexports.cfg; nếu đọc treo, kiểm tra thêm TCP 9422 đến chunkserver và số bản sao VALID.
+Cài moosefs-client và moosefs-cli. Chạy `sudo mkdir -p /mnt/mfs`, `sudo mfsmount /mnt/mfs -H mfsmaster`, `findmnt -M /mnt/mfs`. Tạo thư mục kiểm thử có quyền ghi cho tài khoản thử nghiệm theo UID/GID export. Từ client chạy bài kiểm tra trong validation/. Nếu mount lỗi, kiểm tra phân giải tên master, đường TCP 9421 và CIDR trong mfsexports.cfg; nếu đọc treo, kiểm tra thêm TCP 9422 đến chunkserver và số bản sao VALID.
