@@ -1,0 +1,7 @@
+*.pem
+*.key
+*openrc*
+clouds.yaml
+secure.yaml
+local.env.yaml
+captures/
