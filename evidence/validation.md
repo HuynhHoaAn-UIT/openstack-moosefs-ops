@@ -30,7 +30,7 @@ Terminal cho thấy trạng thái dịch vụ và nhật ký kết nối tới m
 
 ### Kiểm tra nơi lưu chunk
 
-Trên chunkserver, nhóm kiểm tra gói cài đặt, trạng thái daemon, nhãn và đường dẫn /mnt/mfschunks trong cấu hình. Nguồn: bộ ảnh kiểm chứng, trang 8.
+Trên chunkserver, kiểm tra gói cài đặt, trạng thái daemon, nhãn và đường dẫn /mnt/mfschunks trong cấu hình. Nguồn: bộ ảnh kiểm chứng, trang 8.
 
 ![Kiểm tra nơi lưu chunk](images/chunkserver-storage.png)
 
@@ -48,6 +48,6 @@ Với tệp 256 MiB ở lớp 2CP, mfsfileinfo liệt kê bốn chunk cùng đ�
 
 ### Quan sát cụm khi hai chunkserver dừng
 
-GUI hiển thị cảnh báo dữ liệu thiếu và các node bất thường trong kịch bản lỗi hai node. Xem mục 2d của báo cáo để đối chiếu với hiện tượng treo đọc. Nguồn: bộ ảnh kiểm chứng, trang 21.
+GUI hiển thị cảnh báo dữ liệu thiếu và các node bất thường trong kịch bản lỗi hai node. Đối chiếu trạng thái bản sao với hiện tượng đọc quá thời gian. Nguồn: bộ ảnh kiểm chứng, trang 21.
 
 ![Quan sát cụm khi hai chunkserver dừng](images/two-node-outage.png)
