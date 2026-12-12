@@ -12,7 +12,7 @@ Trang Status của GUI trên cổng 9425 hiển thị `Data: Normal` và `Server
 
 ## Metalogger
 
-Trong `mfsmetalogger.cfg`, nhóm đặt `MASTER_HOST = 192.168.8.160`, địa chỉ nội bộ của Master. Dịch vụ trên `mfsmetalogger` ở trạng thái `active (running)`. Nhật ký ghi nhận máy đã tải 4.396 byte metadata phiên bản 5704 cùng hai tệp changelog. Trong `/var/lib/mfs/` có bản sao `metadata_ml.mfs.back` và nhật ký `changelog_ml.0.mfs`. [Ảnh trạng thái dịch vụ](../evidence/images/metalogger-service.png)
+Trong `mfsmetalogger.cfg`, nhóm đặt `MASTER_HOST = 192.168.8.160`, địa chỉ nội bộ của Master. Dịch vụ trên `mfsmetalogger` ở trạng thái `active (running)`. Nhật ký ghi nhận máy đã tải 4.396 byte metadata phiên bản 5704 cùng hai tệp changelog. Trong `/var/lib/mfs/` có bản sao `metadata_ml.mfs.back` và nhật ký `changelog_ml.0.mfs`. [Giai đoạn 3 — Ảnh Metalogger kết nối Master và nhận metadata](../evidence/images/metalogger-service.png)
 
 ## Ba Chunkserver
 

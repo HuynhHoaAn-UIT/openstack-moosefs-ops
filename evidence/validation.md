@@ -15,7 +15,7 @@
 
 ### Metalogger nhận metadata từ Master
 
-![Dịch vụ và nhật ký Metalogger](images/metalogger-service.png)
+![Giai đoạn 3 — Ảnh Metalogger kết nối Master và nhận metadata](images/metalogger-service.png)
 
 ### Nhãn và thư mục lưu chunk trên mfschunk2
 
