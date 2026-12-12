@@ -1,6 +1,6 @@
 # Hạ tầng cụm MooseFS trên OpenStack
 
-Nhóm bố trí sáu máy ảo theo bốn vai trò. Báo cáo ghi nhận địa chỉ nội bộ của Master, Metalogger và ba máy lưu dữ liệu. [Ảnh danh sách máy ảo trên Horizon](../evidence/images/horizon-instances.png)
+Nhóm bố trí sáu máy ảo theo bốn vai trò. Báo cáo ghi nhận địa chỉ nội bộ của Master, Metalogger và ba máy lưu dữ liệu. [Giai đoạn 1 — Ảnh triển khai OpenStack – sáu máy ảo trên Horizon](../evidence/images/horizon-instances.png)
 
 | Máy | Vai trò và địa chỉ ghi nhận |
 |---|---|

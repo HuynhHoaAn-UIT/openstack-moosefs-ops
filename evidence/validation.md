@@ -11,7 +11,7 @@
 
 ### Các máy ảo trên OpenStack
 
-![Danh sách máy và trạng thái trên Horizon](images/horizon-instances.png)
+![Giai đoạn 1 — Ảnh triển khai OpenStack – sáu máy ảo trên Horizon](images/horizon-instances.png)
 
 ### Metalogger nhận metadata từ Master
 
