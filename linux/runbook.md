@@ -20,6 +20,6 @@ Nhóm ghi nhận cả `mfschunk1`, `mfschunk2` và `mfschunk3` trên GUI của M
 
 ## Client và kết quả đọc ghi
 
-Trên `mfsclient`, kết quả `findmnt` xác nhận MooseFS đã được mount tại `/mnt/mfs` qua Master `192.168.8.160:9421` với quyền đọc/ghi. Nhóm tạo tệp `kiemtra.txt` tại đây và đọc lại thành công. [Ảnh mount trên Client](../evidence/images/client-mount.png)
+Trên `mfsclient`, kết quả `findmnt` xác nhận MooseFS đã được mount tại `/mnt/mfs` qua Master `192.168.8.160:9421` với quyền đọc/ghi. Nhóm tạo tệp `kiemtra.txt` tại đây và đọc lại thành công. [Giai đoạn 4 — Ảnh Client mount MooseFS tại /mnt/mfs](../evidence/images/client-mount.png)
 
 Với tệp thử 80 MiB thuộc lớp 2CP, nhóm ghi nhận hai chunk. Mỗi chunk có hai bản sao hợp lệ trên hai Chunkserver khác nhau. Xét cả tệp, dữ liệu hiện diện trên cả ba Chunkserver. [Kết quả phân bố bản sao](../validation/README.md)

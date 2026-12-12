@@ -23,7 +23,7 @@
 
 ### MooseFS trên máy Client
 
-![Kết quả findmnt trên Client](images/client-mount.png)
+![Giai đoạn 4 — Ảnh Client mount MooseFS tại /mnt/mfs](images/client-mount.png)
 
 ### Bốn chunk của tệp 256 MiB
 
