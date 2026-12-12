@@ -19,7 +19,7 @@
 
 ### Nhãn và thư mục lưu chunk trên mfschunk2
 
-![Dịch vụ chunkserver, nhãn B và đường dẫn lưu chunk](images/chunkserver-storage.png)
+![Giai đoạn 2 — Ảnh cấu hình mfschunk2 – nhãn B và thư mục lưu chunk](images/chunkserver-storage.png)
 
 ### MooseFS trên máy Client
 

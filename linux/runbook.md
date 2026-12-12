@@ -16,7 +16,7 @@ Trong `mfsmetalogger.cfg`, nhóm đặt `MASTER_HOST = 192.168.8.160`, địa ch
 
 ## Ba Chunkserver
 
-Nhóm ghi nhận cả `mfschunk1`, `mfschunk2` và `mfschunk3` trên GUI của Master. Trên `mfschunk2`, kết quả kiểm tra cho thấy dịch vụ đang hoạt động, nhãn trong `mfschunkserver.cfg` là `B` và đường dẫn lưu chunk trong `mfshdd.cfg` là `/mnt/mfschunks`. Trên `mfschunk3`, nhóm ghi nhận phiên bản `4.59.2-1`, nhãn `C` và cùng đường dẫn lưu trữ. [Ảnh cấu hình trên mfschunk2](../evidence/images/chunkserver-storage.png)
+Nhóm ghi nhận cả `mfschunk1`, `mfschunk2` và `mfschunk3` trên GUI của Master. Trên `mfschunk2`, kết quả kiểm tra cho thấy dịch vụ đang hoạt động, nhãn trong `mfschunkserver.cfg` là `B` và đường dẫn lưu chunk trong `mfshdd.cfg` là `/mnt/mfschunks`. Trên `mfschunk3`, nhóm ghi nhận phiên bản `4.59.2-1`, nhãn `C` và cùng đường dẫn lưu trữ. [Giai đoạn 2 — Ảnh cấu hình mfschunk2 – nhãn B và thư mục lưu chunk](../evidence/images/chunkserver-storage.png)
 
 ## Client và kết quả đọc ghi
 
