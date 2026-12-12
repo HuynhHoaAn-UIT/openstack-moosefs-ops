@@ -1,7 +1,26 @@
-# Chunkserver interruption and recovery
+# Kết quả kiểm thử lưu trữ
 
-1. Chạy `validation/replication.sh /mnt/mfs/WRITABLE_MOUNT_DIR` trên client. Lưu checksum trên máy quản trị. Kiểm tra mfsfileinfo đến khi mỗi chunk có hai bản VALID trên hai node khác nhau. Script chỉ tạo một thư mục thử riêng.
-2. Từ mfsfileinfo chọn một node thật sự giữ bản sao. Trên node đó chạy `sudo systemctl stop moosefs-chunkserver`; ghi thời điểm bằng date -Is. Các node còn lại giữ nguyên.
-3. Trên client xem lại mfsfileinfo. Từ client mới mount hoặc phiên đã remount trong đợt kiểm thử, dùng `timeout 30 sha256sum /mnt/mfs/.../probe.bin` để đối chiếu hash ban đầu. Exit 124 nghĩa là quá thời gian, cần lưu lại thay vì báo thành công. Ghi số bản sao theo từng chunk qua các lần kiểm tra.
-4. Trên node đã dừng chạy `sudo systemctl start moosefs-chunkserver`. Theo dõi journalctl -u moosefs-chunkserver, GUI và mfsfileinfo cho đến khi cụm ổn định. Kiểm tra checksum lần cuối.
-5. Thử re-replication riêng bằng `mfssetsclass 3CP /mnt/mfs/.../probe.bin` khi cả ba node khỏe; đo đến lúc **từng chunk** có ba bản VALID. So sánh với kết quả trong bằng chứng vận hành.
+## Phân bố bản sao ở lớp 2CP
+
+Từ Client, nhóm ghi tệp 256 MiB và đối chiếu vị trí bản sao bằng `mfsfileinfo`. Tệp gồm bốn chunk 64 MiB. Cả tám bản sao đều có trạng thái `VALID`. [Ảnh kết quả trên Client](../evidence/images/chunk-replicas.png)
+
+| Chunk | Hai máy giữ bản sao |
+|---|---|
+| 0 | mfschunk1 và mfschunk3 |
+| 1 | mfschunk3 và mfschunk2 |
+| 2 | mfschunk1 và mfschunk3 |
+| 3 | mfschunk1 và mfschunk2 |
+
+## Thay đổi lớp lưu trữ và dừng Chunkserver
+
+| Phép thử | Quan sát trong lần đo của nhóm |
+|---|---|
+| Chuyển tệp 100 MB từ 1CP sang 3CP | Lớp lưu trữ thay đổi tại T+0,38 giây. Đến T+0,74 giây, mỗi chunk có đủ ba bản sao hợp lệ, tức 0,36 giây sau khi đổi lớp. |
+| Dừng mfschunk1 | Cụm phát hiện sự cố sau 0,14 giây. Cả 351 lượt đọc đều thành công. Hai máy còn lại có đủ tám bản sao sau 25,75 giây, tính từ khi dừng node. |
+| Dừng lần lượt mfschunk1 và mfschunk2 | Sau lần dừng thứ hai, chunk 1 mất cả hai bản sao đang online. Cụm còn ba trong tám bản sao và thao tác đọc bị treo trong khoảng quan sát. |
+
+[Ảnh trạng thái cụm khi hai Chunkserver dừng](../evidence/images/two-node-outage.png)
+
+## Hiệu năng khi ghi đồng thời
+
+Trong phép thử của nhóm, thông lượng tăng từ 31,03 MiB/s lên mức cao nhất 34,43 MiB/s ở nhóm thử 2–4 client. Ở mức 8–16 client, kết quả quanh 30,18 MiB/s. Các số liệu mô tả tải ghi và cấu hình của lần thử trong báo cáo.

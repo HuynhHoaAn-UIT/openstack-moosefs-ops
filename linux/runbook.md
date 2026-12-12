@@ -1,43 +1,25 @@
-# Đưa dịch vụ lên theo thứ tự phụ thuộc
+# Kết quả triển khai cụm MooseFS trên Linux
 
-## 1. Nhận diện máy và thiết bị
+## Môi trường và phiên bản
 
-Lấy địa chỉ từ stack outputs, khai báo tên sáu node trong DNS nội bộ hoặc /etc/hosts trên từng máy. Chạy `hostnamectl`, `ip -br a`, `getent hosts mfsmaster`. Cài repo APT MooseFS 4.x có chữ ký theo [hướng dẫn của MooseFS cho Ubuntu Noble](https://moosefs.com/download/), chạy apt update và dùng apt-cache policy để kiểm tra nguồn/candidate trước khi cài.
+Nhóm sử dụng sáu máy Ubuntu trên OpenStack. Trên `mfsmaster`, nhóm cấu hình kho MooseFS 4.x cho Ubuntu 24.04 (Noble) trong `/etc/apt/sources.list.d/moosefs.list`. Kết quả `dpkg-query` xác nhận ba gói `moosefs-master`, `moosefs-gui` và `moosefs-cli` đều ở phiên bản `4.59.2-1`, trạng thái `install ok installed`.
 
-## 2. Master
+## Master và Web GUI
 
-Cài moosefs-master, moosefs-gui và moosefs-cli bằng apt. Kiểm tra các file mẫu do gói cung cấp bằng `dpkg -L moosefs-master`. Khởi tạo mfsmaster.cfg và mfsexports.cfg từ mẫu khi chưa có cấu hình. Trong /etc/mfs/mfsexports.cfg, cấp quyền cho đúng subnet client (ví dụ dưới đây dùng subnet của môi trường tham chiếu):
+Trên Master, dịch vụ MooseFS và dịch vụ Web GUI đều đang chạy và được bật khi khởi động máy. Trong `mfsexports.cfg`, nhóm ghi nhận hai quy tắc cấp quyền đọc/ghi đường dẫn `/` cho mạng `192.168.8.0/24`. Hai dòng có giá trị ánh xạ root lần lượt là `999:999` và `0:0`. Thư mục `/var/lib/mfs` chứa hai bản sao metadata là `metadata.mfs.back` và `metadata.mfs.back.1`.
 
-```text
-192.168.8.0/24 / rw,maproot=999:999
-```
+Trang Status của GUI trên cổng 9425 hiển thị `Data: Normal` và `Servers: Normal`. Master ghi nhận một Metalogger và ba Chunkserver. Tổng dung lượng hiển thị là 45 GiB, trong đó 37 GiB còn trống.
 
-Dùng UID/GID phù hợp trên client để ghi vào thư mục đã cấp quyền. Trên bản cài mới, nếu gói cung cấp /var/lib/mfs/metadata.mfs.empty và chưa có metadata.mfs hay metadata backup, khởi tạo theo hướng dẫn gói. Giữ nguyên metadata của cụm đã chạy. Chạy `sudo systemctl enable --now moosefs-master moosefs-cgiserv`; kiểm tra `systemctl status moosefs-master moosefs-cgiserv` và `ss -lnt` (9419–9421, GUI 9425).
+## Metalogger
 
-## 3. Metalogger
+Trong `mfsmetalogger.cfg`, nhóm đặt `MASTER_HOST = 192.168.8.160`, địa chỉ nội bộ của Master. Dịch vụ trên `mfsmetalogger` ở trạng thái `active (running)`. Nhật ký ghi nhận máy đã tải 4.396 byte metadata phiên bản 5704 cùng hai tệp changelog. Trong `/var/lib/mfs/` có bản sao `metadata_ml.mfs.back` và nhật ký `changelog_ml.0.mfs`. [Ảnh trạng thái dịch vụ](../evidence/images/metalogger-service.png)
 
-Cài moosefs-metalogger. Trong /etc/mfs/mfsmetalogger.cfg đặt MASTER_HOST = mfsmaster. Bật bằng `sudo systemctl enable --now moosefs-metalogger`; restart nếu vừa đổi cấu hình của service đang chạy. Đối chiếu `journalctl -u moosefs-metalogger -n 30` với `sudo ls -lt /var/lib/mfs/`. Tìm cả metadata_ml.mfs.back và changelog_ml.*.mfs.
+## Ba Chunkserver
 
-## 4. Ba chunkserver
+Nhóm ghi nhận cả `mfschunk1`, `mfschunk2` và `mfschunk3` trên GUI của Master. Trên `mfschunk2`, kết quả kiểm tra cho thấy dịch vụ đang hoạt động, nhãn trong `mfschunkserver.cfg` là `B` và đường dẫn lưu chunk trong `mfshdd.cfg` là `/mnt/mfschunks`. Trên `mfschunk3`, nhóm ghi nhận phiên bản `4.59.2-1`, nhãn `C` và cùng đường dẫn lưu trữ. [Ảnh cấu hình trên mfschunk2](../evidence/images/chunkserver-storage.png)
 
-Trên từng VM, đối chiếu ID Cinder với `lsblk -o NAME,SIZE,TYPE,SERIAL,FSTYPE,MOUNTPOINTS`. Xem dấu filesystem bằng `sudo wipefs --no-act /dev/DEVICE`. Chỉ với **volume dữ liệu mới, trống, đã nhận diện đúng**, tạo ext4 bằng `sudo mkfs.ext4 /dev/DEVICE`. Lấy UUID bằng blkid rồi thêm đúng một dòng vào /etc/fstab:
+## Client và kết quả đọc ghi
 
-```fstab
-UUID=REPLACE_WITH_DATA_UUID /mnt/mfschunks ext4 defaults,noatime 0 2
-```
+Trên `mfsclient`, kết quả `findmnt` xác nhận MooseFS đã được mount tại `/mnt/mfs` qua Master `192.168.8.160:9421` với quyền đọc/ghi. Nhóm tạo tệp `kiemtra.txt` tại đây và đọc lại thành công. [Ảnh mount trên Client](../evidence/images/client-mount.png)
 
-Cài moosefs-chunkserver. Chạy mkdir -p /mnt/mfschunks, findmnt --verify, systemctl daemon-reload, mount /mnt/mfschunks với sudo. Xác nhận `findmnt -M /mnt/mfschunks` đúng volume rồi mới chown mfs:mfs cho thư mục đã mount. Trong /etc/mfs/mfshdd.cfg khai báo /mnt/mfschunks, trong mfschunkserver.cfg đặt MASTER_HOST = mfsmaster.
-
-Cài drop-in bên dưới để systemd đợi mount trước khi daemon ghi chunk:
-
-```bash
-sudo install -D -m 644 linux/chunk-mount.conf /etc/systemd/system/moosefs-chunkserver.service.d/chunk-mount.conf
-sudo systemctl daemon-reload
-sudo systemctl enable --now moosefs-chunkserver
-sudo systemctl restart moosefs-chunkserver
-journalctl -u moosefs-chunkserver -n 30
-```
-
-## 5. Client
-
-Cài moosefs-client và moosefs-cli. Chạy `sudo mkdir -p /mnt/mfs`, `sudo mfsmount /mnt/mfs -H mfsmaster`, `findmnt -M /mnt/mfs`. Tạo thư mục kiểm thử có quyền ghi cho tài khoản thử nghiệm theo UID/GID export. Từ client chạy bài kiểm tra trong validation/. Nếu mount lỗi, kiểm tra phân giải tên master, đường TCP 9421 và CIDR trong mfsexports.cfg; nếu đọc treo, kiểm tra thêm TCP 9422 đến chunkserver và số bản sao VALID.
+Với tệp thử 80 MiB thuộc lớp 2CP, nhóm ghi nhận hai chunk. Mỗi chunk có hai bản sao hợp lệ trên hai Chunkserver khác nhau. Xét cả tệp, dữ liệu hiện diện trên cả ba Chunkserver. [Kết quả phân bố bản sao](../validation/README.md)

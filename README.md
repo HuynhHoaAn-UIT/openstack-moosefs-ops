@@ -1,59 +1,19 @@
-# MooseFS Distributed Storage Operations on OpenStack
+# Báo cáo triển khai MooseFS trên OpenStack
 
-**Linux infrastructure · Distributed file systems · OpenStack orchestration · Service operations · Availability validation**
+Nhóm triển khai MooseFS trên sáu máy Ubuntu gồm một Master kiêm Web GUI, một Metalogger, ba Chunkserver và một Client. Từ Client, nhóm tạo và đọc lại tệp trên cùng một thư mục `/mnt/mfs`. Giao diện quản trị ghi nhận đủ ba Chunkserver, tổng dung lượng 45 GiB và còn trống 37 GiB tại thời điểm kiểm tra.
 
-A six-host MooseFS deployment on OpenStack, combining Linux service administration, persistent Cinder storage, metadata management, FUSE client access, and replica-placement validation.
+## Kết quả triển khai
 
-## Architecture
+| Nội dung | Kết quả nhóm ghi nhận |
+|---|---|
+| Master và Metalogger | Master quản lý metadata. Nhật ký Metalogger ghi nhận đã nhận metadata phiên bản 5704 cùng hai tệp changelog từ Master. |
+| Truy cập từ Client | Client mount MooseFS qua cổng 9421 với quyền đọc/ghi và đọc lại thành công tệp `kiemtra.txt`. |
+| Phân bố dữ liệu | Tệp 80 MiB ở lớp 2CP gồm hai chunk. Mỗi chunk có hai bản sao hợp lệ trên hai máy khác nhau. Cả ba Chunkserver đều giữ dữ liệu của tệp. |
+| Khả năng đọc khi có sự cố | Khi một Chunkserver dừng, 351/351 lượt đọc trong phép thử thành công. Trong lần thử dừng hai Chunkserver, một chunk mất cả hai bản sao đang online và thao tác đọc phải chờ. |
 
-```text
-                        OpenStack (Nova / Neutron / Cinder)
-                                  |
-           +----------------------+-----------------------+
-           |                      |                       |
-      mfsmaster             mfsmetalogger              mfsclient
-      Metadata / GUI        Metadata backup           FUSE mount
-           |                      |                       |
-           +----------------------+-----------------------+
-                                  |
-                    MooseFS chunk storage (3 nodes)
-                    +---------+---------+---------+
-                    | chunk1  | chunk2  | chunk3  |
-                    | Cinder  | Cinder  | Cinder  |
-                    +---------+---------+---------+
-```
+## Các phần của báo cáo
 
-| Host role | Responsibilities | Operational verification |
-| --- | --- | --- |
-| Master | Metadata coordination and administration interface | systemd status, listening ports, GUI |
-| Metalogger | Metadata and changelog replication | daemon journal, metadata backup files |
-| Chunkservers ×3 | Data placement and replica storage on separate Cinder volumes | UUID mount, chunk daemon, `mfsfileinfo` |
-| Client | FUSE mount and file-access verification | `findmnt`, read/write, SHA-256 |
-
-## Repository structure
-
-| Location | Contents |
-| --- | --- |
-| [openstack/](openstack/README.md) | OpenStack Heat template and deployment parameters |
-| [linux/](linux/runbook.md) | Linux configuration, persistent mounts and systemd operations |
-| [validation/](validation/README.md) | Replication, integrity and failure-recovery procedures |
-| [evidence/](evidence/validation.md) | Recorded verification results and six supporting captures |
-
-## Deployment and verification
-
-1. Provision six Ubuntu hosts with OpenStack Heat and attach dedicated Cinder disks to the three chunkservers.
-2. Configure master, metalogger, and chunkservers with systemd-managed MooseFS daemons; mount persistent storage by UUID.
-3. Mount the distributed filesystem on the client and verify replica placement, file integrity, and daemon health.
-4. Exercise single-chunkserver interruption, record read availability and checksum, then verify recovery. Test two-node loss separately as a documented failure boundary.
-
-Refer to the [OpenStack deployment guide](openstack/README.md), [Linux operations runbook](linux/runbook.md), and [validation procedures](validation/README.md) for reproducible steps.
-
-## Reliability scope
-
-The storage class **2CP** requests two copies per chunk on distinct chunkservers. A single node interruption can be tolerated **only if at least one valid online copy remains for every required chunk**; two failed chunkservers can leave chunks unavailable. Metadata backups are not substitutes for missing chunk data.
-
-Validation artifacts contain observations from the documented deployment. They are presented as historical evidence, not as benchmark results automatically reproduced by the included templates. Deployments should be revalidated against their own hardware, network, capacity, and workload.
-
-## Tooling
-
-**Ubuntu Linux · MooseFS 4.x · OpenStack Heat / Nova / Neutron / Cinder · Bash · systemd · FUSE · SHA-256**
+- [Hạ tầng và vai trò của sáu máy](openstack/README.md)
+- [Cấu hình và kết quả triển khai MooseFS trên Linux](linux/runbook.md)
+- [Phân bố bản sao, sự cố và hiệu năng](validation/README.md)
+- [Ảnh minh chứng của nhóm](evidence/validation.md)

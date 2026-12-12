@@ -1,53 +1,34 @@
-# Storage validation evidence
+# Ảnh minh chứng triển khai và kiểm thử
 
-| Recorded observation | Evidence reference | Cách kiểm chứng khi dựng lại |
-|---|---|---|
-| GUI nhận metalogger và 3 chunkserver; tổng dung lượng 45 GiB | Mục 1b | Đối chiếu GUI với volume attachments trên OpenStack |
-| Tệp 80 MiB chia thành hai chunk; mỗi chunk có hai bản VALID | Mục 1e | Đọc mfsfileinfo theo từng chunk và node |
-| Tệp 256 MiB có 4 chunk; dung lượng vật lý xấp xỉ gấp đôi ở 2CP | Mục 2a | So sánh size và realsize trong mfsdirinfo |
-| Với tệp thử 100 MB, đổi 1CP sang 3CP tại T+0,38 s; đủ ba bản tại T+0,74 s | Mục 2b | Ghi thời điểm đổi lớp và đầy đủ bản sao; 0,36 s là một phép đo được ghi nhận |
-| Khi dừng hai node ở 2CP, một chunk mất toàn bộ bản online và thao tác đọc bị treo | Mục 2d | Tương quan trạng thái chunk với timeout đọc; metadata backup không thay thế bản sao dữ liệu |
+| Ảnh trong báo cáo | Kết quả thể hiện |
+|---|---|
+| Horizon, trang 3 | Các máy ảo của cụm và địa chỉ mạng trên OpenStack. |
+| Metalogger, trang 7 | Trạng thái dịch vụ và nhật ký nhận metadata từ Master. |
+| Chunkserver, trang 8 | Dịch vụ đang hoạt động trên mfschunk2, nhãn B và đường dẫn lưu dữ liệu. |
+| Client, trang 9 | MooseFS được mount vào `/mnt/mfs`. |
+| Bản sao, trang 10 | Vị trí các bản sao của tệp thử 256 MiB ở lớp 2CP. |
+| Sự cố, trang 21 | Trạng thái thiếu dữ liệu khi hai Chunkserver dừng. |
 
-## Các thay đổi Linux đã khảo sát
+### Các máy ảo trên OpenStack
 
-Các điều chỉnh đã được thử cache directory entry trên client, vm.overcommit_memory=1 trên master, noatime và CAN_USE_MMAP trên chunkserver (mục 3b). Khi benchmark lại, ghi kích thước file, lớp lưu trữ, số vòng, trạng thái cache và độ phân tán giữa các lần đo. Thời gian trong bảng là kết quả từ bộ ảnh kiểm chứng; chưa có lần đo mới cho template của repository.
+![Danh sách máy và trạng thái trên Horizon](images/horizon-instances.png)
 
-Khi quay demo portfolio, đặt cạnh nhau: danh sách sáu VM/ba volume, lsblk + findmnt trên một chunkserver, systemctl + journalctl, và mfsfileinfo trước/sau sự cố. Ẩn token và khóa SSH.
+### Metalogger nhận metadata từ Master
 
-## Ảnh thực hành từ bộ ảnh kiểm chứng
+![Dịch vụ và nhật ký Metalogger](images/metalogger-service.png)
 
-### Cấp VM trên OpenStack
+### Nhãn và thư mục lưu chunk trên mfschunk2
 
-Horizon liệt kê các instance của môi trường kiểm thử cùng địa chỉ và trạng thái. Đây là góc nhìn hạ tầng trước khi kiểm tra từng dịch vụ Linux. Nguồn: bộ ảnh kiểm chứng, trang 3.
+![Dịch vụ chunkserver, nhãn B và đường dẫn lưu chunk](images/chunkserver-storage.png)
 
-![Cấp VM trên OpenStack](images/horizon-instances.png)
+### MooseFS trên máy Client
 
-### Kiểm tra metalogger bằng systemd
+![Kết quả findmnt trên Client](images/client-mount.png)
 
-Terminal cho thấy trạng thái dịch vụ và nhật ký kết nối tới master để nhận metadata, changelog. Nguồn: bộ ảnh kiểm chứng, trang 7.
+### Bốn chunk của tệp 256 MiB
 
-![Kiểm tra metalogger bằng systemd](images/metalogger-service.png)
+![Vị trí các bản sao theo từng chunk](images/chunk-replicas.png)
 
-### Kiểm tra nơi lưu chunk
+### Trạng thái cụm khi hai Chunkserver dừng
 
-Trên chunkserver, kiểm tra gói cài đặt, trạng thái daemon, nhãn và đường dẫn /mnt/mfschunks trong cấu hình. Nguồn: bộ ảnh kiểm chứng, trang 8.
-
-![Kiểm tra nơi lưu chunk](images/chunkserver-storage.png)
-
-### Xác nhận FUSE mount trên client
-
-Kết quả findmnt cho biết nguồn mount, đường dẫn /mnt/mfs và loại filesystem mà client đang sử dụng. Nguồn: bộ ảnh kiểm chứng, trang 9.
-
-![Xác nhận FUSE mount trên client](images/client-mount.png)
-
-### Đọc vị trí bản sao theo từng chunk
-
-Với tệp 256 MiB ở lớp 2CP, mfsfileinfo liệt kê bốn chunk cùng địa chỉ và trạng thái từng bản sao. mfsdirinfo bổ sung số liệu dung lượng. Nguồn: bộ ảnh kiểm chứng, trang 10.
-
-![Đọc vị trí bản sao theo từng chunk](images/chunk-replicas.png)
-
-### Quan sát cụm khi hai chunkserver dừng
-
-GUI hiển thị cảnh báo dữ liệu thiếu và các node bất thường trong kịch bản lỗi hai node. Đối chiếu trạng thái bản sao với hiện tượng đọc quá thời gian. Nguồn: bộ ảnh kiểm chứng, trang 21.
-
-![Quan sát cụm khi hai chunkserver dừng](images/two-node-outage.png)
+![GUI báo thiếu dữ liệu và hai máy bất thường](images/two-node-outage.png)
