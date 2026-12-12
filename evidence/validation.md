@@ -27,7 +27,7 @@
 
 ### Bốn chunk của tệp 256 MiB
 
-![Vị trí các bản sao theo từng chunk](images/chunk-replicas.png)
+![Giai đoạn 4 — Ảnh mfsfileinfo – vị trí hai bản sao của mỗi chunk](images/chunk-replicas.png)
 
 ### Trạng thái cụm khi hai Chunkserver dừng
 

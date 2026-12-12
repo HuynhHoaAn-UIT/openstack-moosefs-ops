@@ -2,7 +2,7 @@
 
 ## Phân bố bản sao ở lớp 2CP
 
-Từ Client, nhóm ghi tệp 256 MiB và đối chiếu vị trí bản sao bằng `mfsfileinfo`. Tệp gồm bốn chunk 64 MiB. Cả tám bản sao đều có trạng thái `VALID`. [Ảnh kết quả trên Client](../evidence/images/chunk-replicas.png)
+Từ Client, nhóm ghi tệp 256 MiB và đối chiếu vị trí bản sao bằng `mfsfileinfo`. Tệp gồm bốn chunk 64 MiB. Cả tám bản sao đều có trạng thái `VALID`. [Giai đoạn 4 — Ảnh mfsfileinfo – vị trí hai bản sao của mỗi chunk](../evidence/images/chunk-replicas.png)
 
 | Chunk | Hai máy giữ bản sao |
 |---|---|
