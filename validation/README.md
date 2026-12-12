@@ -19,7 +19,7 @@ Từ Client, nhóm ghi tệp 256 MiB và đối chiếu vị trí bản sao bằ
 | Dừng mfschunk1 | Cụm phát hiện sự cố sau 0,14 giây. Cả 351 lượt đọc đều thành công. Hai máy còn lại có đủ tám bản sao sau 25,75 giây, tính từ khi dừng node. |
 | Dừng lần lượt mfschunk1 và mfschunk2 | Sau lần dừng thứ hai, chunk 1 mất cả hai bản sao đang online. Cụm còn ba trong tám bản sao và thao tác đọc bị treo trong khoảng quan sát. |
 
-[Ảnh trạng thái cụm khi hai Chunkserver dừng](../evidence/images/two-node-outage.png)
+[Kiểm thử sự cố — Ảnh trạng thái cụm khi hai Chunkserver dừng](../evidence/images/two-node-outage.png)
 
 ## Hiệu năng khi ghi đồng thời
 

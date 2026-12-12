@@ -31,4 +31,4 @@
 
 ### Trạng thái cụm khi hai Chunkserver dừng
 
-![GUI báo thiếu dữ liệu và hai máy bất thường](images/two-node-outage.png)
+![Kiểm thử sự cố — Ảnh trạng thái cụm khi hai Chunkserver dừng](images/two-node-outage.png)
